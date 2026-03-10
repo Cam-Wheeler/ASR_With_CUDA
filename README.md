@@ -1,39 +1,53 @@
-### Full Notes Coming Soon...
+# ASR with CUDA
 
-This project adapts the code written by the team running the ML Systems course at the University of Edinburgh. The original work for students taking the ML Systems course is to implement the kernels in Triton or CuTile. I have decided to take it a step further and try writing my own raw CUDA kernels. 
+A project implementing custom CUDA kernels for the GLM ASR model, optimizing performance beyond the naive implementations.
 
-This repo will document my journey from my first naive attempt all the way down to as close to PyTorches speed as I can. 
+## Overview
 
-Pytorch: 1106.83ms
-My Code Best Version (so far...): 5638.1ms
+This project adapts the code from the ML Systems course at the University of Edinburgh. While the original coursework involves implementing kernels in Triton or CuTile, this repository takes it further by writing raw CUDA kernels from scratch.
 
-This repo is currently being worked on. There any many improvements to be made, I will update as I go. Once I am done, this README will get a big update explaining everything!!!!
+The journey documents optimization techniques from initial naive implementations to achieving performance as close as possible to PyTorch's optimized kernels.
 
-### First Attempt
+## Performance Comparison
 
-[x] SiLU Kernel
-[x] GELU Kernel
-[x] Frequencies for RoPE
-[x] Embedding Kernel
-[x] Encoder Conv Kernel
-[x] Attention Scores Kernel
-[x] Attention Output Kernel
-[x] RMSNorm Kernel
-[x] Softmax Kernel
-[x] Softmax In-Place Kernel
-[x] Layer-Norm Kernel
+| Implementation | Runtime |
+|---|---|
+| PyTorch | 1106.83ms |
+| My Code (Best) | 5638.1ms |
 
-Runtime: 7812.8
+> **Note:** This project is actively being developed with continuous improvements in progress.
 
-### Second Attempt
+## Implementation Progress
 
-The first adaption to the naive implementation is to add the Q row into shared memory when computing attention.
+### First Attempt - Naive Kernels
 
-Runtime: 7751.4
+Implemented the following kernels:
 
-### Third Attempt
+- [x] SiLU Kernel
+- [x] GELU Kernel
+- [x] Frequencies for RoPE
+- [x] Embedding Kernel
+- [x] Encoder Conv Kernel
+- [x] Attention Scores Kernel
+- [x] Attention Output Kernel
+- [x] RMSNorm Kernel
+- [x] Softmax Kernel
+- [x] Softmax In-Place Kernel
+- [x] Layer-Norm Kernel
 
-We know our attention implementation is the bottleneck, our shared memory loading of Q helped a small amount. But we are still well behind. Lets dig into TILING....
+**Runtime:** 7812.8ms
 
-Runtime 1: 8000.1 -> Tile size of 32x32.  
-Runtime 2: 5638.1 -> Tile size of 16x16.
+### Second Attempt - Shared Memory Optimization
+
+Optimized the attention implementation by loading the Q row into shared memory during attention score computation.
+
+**Runtime:** 7751.4ms (marginal improvement)
+
+### Third Attempt - Tiling Strategy
+
+Identified attention as the primary bottleneck. Introduced tiling techniques to improve memory access patterns.
+
+| Tile Size | Runtime |
+|---|---|
+| 32x32 | 8000.1ms |
+| 16x16 | 5638.1ms |
